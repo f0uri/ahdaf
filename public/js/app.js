@@ -1127,7 +1127,7 @@
         next[ev.Eid] = sc;
         if (prev[ev.Eid] && prev[ev.Eid] !== sc && statusOf(ev).kind === "live") {
           const t1 = teamOf(ev.T1), t2 = teamOf(ev.T2);
-          const msg = `${t("goalAlert")} · ${t1.name} ${ev.Tr1}–${ev.Tr2} ${t2.name}`;
+          const msg = `${t("goalAlert")} · ${t1.name} ${document.documentElement.dir === "rtl" ? ev.Tr2 : ev.Tr1}–${document.documentElement.dir === "rtl" ? ev.Tr1 : ev.Tr2} ${t2.name}`;
           flash(msg);
           try {
             if (window.Notification) {
@@ -1449,7 +1449,7 @@
     return `<article class="match ${st.kind === "live" ? "is-live" : ""}" data-eid="${esc(ev.Eid)}" data-sid="${esc(stage.Sid || "")}" data-ccd="${esc(stage.Ccd || "")}" data-scd="${esc(stage.Scd || "")}" data-cid="${esc(stage.CompId || stage.Sid || "")}">
       <div class="mtime ${st.kind}">${st.kind === "live" ? `<i class="lp"></i>` : ""}${esc(when)}</div>
       <div class="mside home ${w1} ${fav1 ? "fav" : ""}"><span class="nm">${esc(t1.name)}</span>${crest(t1)}</div>
-      <div class="mscore" dir="ltr">${showScore ? `${esc(s1)}<i>-</i>${esc(s2)}` : "–"}</div>
+      <div class="mscore" dir="ltr">${showScore ?${document.documentElement.dir === "rtl" ? esc(s2) : esc(s1)}<i>-</i>${document.documentElement.dir === "rtl" ? esc(s1) : esc(s2)}` : "–"}</div>
       <div class="mside away ${w2} ${fav2 ? "fav" : ""}">${crest(t2)}<span class="nm">${esc(t2.name)}</span></div>
     </article>`;
   }
@@ -1688,7 +1688,7 @@
         </div>
         <div class="theater-score">
           <div class="th-team">${crest(t1, true)}<b>${esc(t1.name)}</b></div>
-          <div class="th-nums" id="watchNums" dir="ltr">${show ? `${esc(s1)}<span>–</span>${esc(s2)}` : formatKick(sb.Esd)}</div>
+          <div class="th-nums" id="watchNums" dir="ltr">${show ?${document.documentElement.dir === "rtl" ? esc(s2) : esc(s1)}<span>–</span>${document.documentElement.dir === "rtl" ? esc(s1) : esc(s2)}` : formatKick(sb.Esd)}</div>
           <div class="th-team">${crest(t2, true)}<b>${esc(t2.name)}</b></div>
         </div>
       </div>
@@ -1823,7 +1823,7 @@
             const h2h = meets.length
               ? meets.map(({ ev }) => {
                   const a = teamOf(ev.T1), b = teamOf(ev.T2);
-                  return `<div class="h2h-row"><span>${esc(a.name)} ${esc(ev.Tr1 ?? "–")}–${esc(ev.Tr2 ?? "–")} ${esc(b.name)}</span><span>${esc(formatKick(ev.Esd))}</span></div>`;
+                  return `<div class="h2h-row"><span>${esc(a.name)} ${document.documentElement.dir === "rtl" ? esc(ev.Tr2 ?? "–") : esc(ev.Tr1 ?? "–")}–${document.documentElement.dir === "rtl" ? esc(ev.Tr1 ?? "–") : esc(ev.Tr2 ?? "–")} ${esc(b.name)}</span><span>${esc(formatKick(ev.Esd))}</span></div>`;
                 }).join("")
               : `<p class="verify-lead">${t("noEvents")}</p>`;
             return `<div class="event-row"><span style="flex:1">${t("venue")}</span><b>${esc([venue, city].filter(Boolean).join(" · ") || "—")}</b></div>
@@ -1841,7 +1841,7 @@
             ${crest(t1, true)}<div class="nm">${esc(t1.name)}</div>
             <span class="follow-hint">${isFavTeam(t1.id) ? "★ " + t("followingTeam") : "☆ " + t("followTeam")}</span>
           </button>
-          <div class="sb-score" dir="ltr">${show ? `${esc(s1)} – ${esc(s2)}` : formatKick(sb.Esd)}</div>
+          <div class="sb-score" dir="ltr">${show ?${document.documentElement.dir === "rtl" ? esc(s2) : esc(s1)} – ${document.documentElement.dir === "rtl" ? esc(s1) : esc(s2)}` : formatKick(sb.Esd)}</div>
           <button class="sb-team team-follow ${isFavTeam(t2.id) ? "on" : ""}" data-tid="${esc(t2.id || "")}" data-tname="${esc(t2.name)}" data-timg="${esc(t2.img || "")}">
             ${crest(t2, true)}<div class="nm">${esc(t2.name)}</div>
             <span class="follow-hint">${isFavTeam(t2.id) ? "★ " + t("followingTeam") : "☆ " + t("followTeam")}</span>
