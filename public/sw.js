@@ -1,5 +1,5 @@
-const CACHE = "ahdaf-v19";
-const PRECACHE = ["/", "/css/app.css", "/js/app.js", "/manifest.json", "/icons/icon-192.png"];
+const CACHE = "ahdaf-v21";
+const PRECACHE = ["/", "/css/app.css", "/css/nazla.css", "/css/variant-wide.css", "/js/app.js", "/manifest.json", "/icons/icon-192.png", "/fonts/inter-latin.woff2", "/fonts/readex-arabic.woff2", "/sounds/click.wav"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

@@ -44,12 +44,13 @@
       "padding-bottom:calc(16px + env(safe-area-inset-bottom));";
     var card = document.createElement("div");
     card.style.cssText =
-      "background:#fff;color:#111;border-radius:20px;" +
+      "background:#1c1c1e;color:#fff;border-radius:22px;" +
       "padding:20px;max-width:420px;width:100%;" +
-      "font-family:inherit;box-shadow:0 12px 40px rgba(0,0,0,.3);";
+      "font-family:inherit;box-shadow:none;" +
+      "border:0.5px solid rgba(255,255,255,.12);";
     var title = document.createElement("div");
     title.textContent = "يتوفر تحديث جديد";
-    title.style.cssText = "font-size:19px;font-weight:700;margin-bottom:8px;";
+    title.style.cssText = "font-size:19px;font-weight:600;margin-bottom:8px;";
     var body = document.createElement("div");
     body.textContent =
       "إصدار جديد من أهداف (v" +
@@ -62,12 +63,12 @@
     updateBtn.textContent = "تحديث الآن";
     updateBtn.style.cssText =
       "flex:1;border:0;border-radius:14px;padding:13px;" +
-      "font-size:16px;font-weight:700;background:#111;color:#fff;";
+      "font-size:16px;font-weight:700;background:#fa2d48;color:#fff;";
     var laterBtn = document.createElement("button");
     laterBtn.textContent = "لاحقاً";
     laterBtn.style.cssText =
       "flex:1;border:0;border-radius:14px;padding:13px;" +
-      "font-size:16px;font-weight:600;background:#eee;color:#111;";
+      "font-size:16px;font-weight:600;background:rgba(255,255,255,.12);color:#fff;";
     updateBtn.addEventListener("click", function () {
       wrap.remove();
       openDownload(remote.apkUrl);

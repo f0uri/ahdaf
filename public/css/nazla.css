@@ -1,0 +1,689 @@
+/* ============================================================================
+   nazla.css — واجهة نزلة مطبقة على أهداف
+   Design layer only: it re-skins the existing Ahdaf markup with Nazla's
+   tokens and components. No markup or behaviour is changed here.
+   Nazla tokens: theme/Theme.kt (NazlaColors, LightPalette, DarkPalette,
+   NazlaType at TypeSteps.DEFAULT), components: Components.kt, TabBar.kt,
+   Toast.kt.
+   ========================================================================== */
+
+/* ---- 1. Tokens: Nazla's palette replaces Ahdaf's ------------------------- */
+:root {
+  --bg: #000000;
+  --grouped: #000000;
+  --card: #1c1c1e;
+  --elevated: #2c2c2e;
+  --fill: rgba(255, 255, 255, 0.12);
+  --fill-2: rgba(255, 255, 255, 0.07);
+  --label: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.6);
+  --tertiary: rgba(255, 255, 255, 0.3);
+  --separator: rgba(255, 255, 255, 0.12);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent: #fa2d48;              /* NazlaColors.Accent */
+  --accent-soft: rgba(250, 45, 72, 0.14);
+  --blue: #0a84ff;                /* NazlaColors.Blue */
+  --live: #ff3b30;                /* NazlaColors.Red */
+  --live-soft: rgba(255, 59, 48, 0.12);
+  --gold: #fa2d48;                /* no gold in Nazla: favourites carry the accent */
+  --overlay: rgba(0, 0, 0, 0.48);
+  --tab-bg: #1c1c1e;
+  --tab-border: rgba(255, 255, 255, 0.12);
+  --league-bg: #1c1c1e;
+  --league-border: rgba(255, 255, 255, 0.12);
+  --glass: #1c1c1e;
+  --toast-bg: rgba(28, 28, 30, 0.72);
+  --toast-fg: #ffffff;
+  --ink-on-accent: #ffffff;
+  --tab-idle: rgba(255, 255, 255, 0.6);
+  --shadow: none;
+  --card-shadow: none;
+  --radius: 22px;
+  --tab-h: calc(56px + 14px + env(safe-area-inset-bottom, 0px) + 16px);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #f2f2f7;
+  --grouped: #f2f2f7;
+  --card: #ffffff;
+  --elevated: #ffffff;
+  --fill: rgba(0, 0, 0, 0.12);
+  --fill-2: rgba(0, 0, 0, 0.07);
+  --label: #000000;
+  --secondary: rgba(0, 0, 0, 0.6);
+  --tertiary: rgba(0, 0, 0, 0.3);
+  --separator: rgba(0, 0, 0, 0.12);
+  --hairline: rgba(0, 0, 0, 0.12);
+  --accent: #fa2d48;
+  --accent-soft: rgba(250, 45, 72, 0.1);
+  --blue: #0a84ff;
+  --live: #ff3b30;
+  --live-soft: rgba(255, 59, 48, 0.1);
+  --gold: #fa2d48;
+  --overlay: rgba(0, 0, 0, 0.2);
+  --tab-bg: #ffffff;
+  --tab-border: rgba(0, 0, 0, 0.12);
+  --league-bg: #ffffff;
+  --league-border: rgba(0, 0, 0, 0.12);
+  --glass: #ffffff;
+  --toast-bg: rgba(255, 255, 255, 0.86);
+  --toast-fg: #000000;
+  --ink-on-accent: #ffffff;
+  --tab-idle: rgba(0, 0, 0, 0.6);
+  color-scheme: light;
+}
+
+/* Text on the accent stays white in both themes; accent *text* darkens on white. */
+html[data-theme="light"] .star.on,
+html[data-theme="light"] .grant-pill.handle,
+html[data-theme="light"] .photo-link,
+html[data-theme="light"] .verify-go,
+html[data-theme="light"] .pill,
+html[data-theme="light"] .pill.g,
+html[data-theme="light"] .tab.on,
+html[data-theme="light"] .day.on span { color: #e0223b; }
+html[data-theme="light"] .day.on span { color: rgba(255, 255, 255, 0.85); }
+
+body { background: var(--bg); letter-spacing: -0.005em; }
+
+/* Nazla cards are opaque panes: no blur, no drop shadow. */
+.league, .list-wrap, .sheet-card.glass, .hint-card, .club-dock, .switch-dock,
+.grant-card, .float-name, .chip, .day, .tabbar, .toast-card, .search-field,
+.feat, .auth-sheet, .dhikr-card, .auth-google, .auth-resume {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* ---- 2. Large title (ScreenTitle + CircleIconButton) --------------------- */
+.topbar {
+  padding: calc(10px + var(--safe-t)) 16px 2px;
+  align-items: center;
+  background: var(--bg);
+}
+.topbar-text { padding-bottom: 2px; }
+.topbar h1 {
+  font-size: 31px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--secondary);
+  margin-bottom: 2px;
+}
+.topbar-actions { padding-bottom: 0; gap: 4px; }
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--label);
+}
+.icon-btn svg { width: 22px; height: 22px; }
+.icon-btn:active { transform: scale(0.94); opacity: 0.6; }
+#backBtn { width: 44px; height: 44px; color: var(--label); background: transparent; }
+#backBtn svg { width: 24px; height: 24px; }
+
+/* ---- 3. Floating name capsule ------------------------------------------- */
+.float-name {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(28, 28, 30, 0.72);
+  box-shadow: 0 0 0 0.5px var(--hairline) !important;
+}
+html[data-theme="light"] .float-name { background: rgba(255, 255, 255, 0.82); }
+.float-name b { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* ---- 4. Search field (UrlField) ----------------------------------------- */
+.search-wrap { padding: 6px 20px 8px; }
+.search-field {
+  height: 44px;
+  border-radius: 999px;
+  background: var(--card);
+  padding: 0 14px;
+  gap: 8px;
+  color: var(--secondary);
+}
+.search-field input { font-size: 14px; }
+.search-field svg { width: 17px; height: 17px; opacity: 0.6; }
+
+/* ---- 5. Date strip and chips -------------------------------------------- */
+.dates { gap: 8px; padding: 6px 20px 10px; }
+.day {
+  width: 52px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--secondary);
+  padding: 7px 0 9px;
+}
+.day span { font-size: 11px; font-weight: 400; margin-bottom: 3px; }
+.day b {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--label);
+}
+.day.on { background: var(--card); }
+.day.on span { color: var(--accent); font-weight: 500; }
+.day.on b { background: var(--accent); color: #fff; }
+html[data-theme="light"] .day.on b { color: #fff; }
+
+.chips { gap: 8px; padding: 0 20px 12px; }
+.chip {
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--label);
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.chip.on { background: var(--accent); color: #fff; font-weight: 600; }
+html[data-theme="light"] .chip.on { background: var(--accent); color: #fff; }
+
+/* ---- 6. League group card ----------------------------------------------- */
+.view { padding: 0 0 var(--tab-h); }
+.league {
+  border-radius: 22px;
+  margin: 0 20px 12px;
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.league-h {
+  padding: 11px 14px;
+  gap: 8px;
+  background: transparent;
+  border-bottom: 0.5px solid var(--separator);
+}
+.league-h .meta b { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+.league-h .meta span { font-size: 11px; font-weight: 400; }
+.league-h.live-h { background: transparent; }
+.league-h.live-h .meta b { color: var(--live); }
+.chev { font-size: 17px; color: var(--tertiary); }
+.flag { width: 20px; height: 14px; border-radius: 4px; }
+.star { width: 30px; height: 30px; font-size: 15px; color: var(--tertiary); }
+.star.on { color: var(--accent); }
+
+.match {
+  grid-template-columns: 34px minmax(0, 1fr) 48px minmax(0, 1fr);
+  padding: 11px 12px;
+  min-height: 56px;
+  border-top: 0.5px solid var(--separator);
+  gap: 4px;
+}
+.league-h + .match, .match:first-child { border-top: 0; }
+.mtime { font-size: 11px; font-weight: 500; color: var(--secondary); }
+.mtime.live { color: var(--live); font-weight: 600; }
+.mtime.ft { color: var(--tertiary); font-weight: 500; }
+.mside .nm {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  /* Nazla never cuts a name: two lines, then the clamp. */
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.18;
+  text-overflow: clip;
+}
+.mside.win .nm { font-weight: 600; }
+.mside.fav .nm { color: var(--accent); }
+.mscore { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
+.crest { width: 22px; height: 22px; }
+.crest b { font-size: 9px; }
+.day-banner, .day-banner.sticky {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+  background: transparent;
+  border-bottom: 0.5px solid var(--separator);
+}
+.day-banner.sticky {
+  display: block;
+  width: fit-content;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--hairline) !important;
+  margin-block: 0 10px;
+  margin-inline: 20px auto;
+  padding: 5px 12px;
+  font-size: 12px;
+  border-bottom: 0;
+}
+
+/* ---- 7. Floating tab bar (FloatingTabBar) ------------------------------- */
+.tabbar {
+  left: 16px;
+  right: 16px;
+  bottom: calc(14px + var(--safe-b));
+  height: 56px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="light"] .tabbar { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important; }
+.tab {
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tab-idle);
+  transform: none !important;
+}
+.tab svg { width: 24px; height: 24px; }
+.tab.on { color: var(--accent); font-weight: 500; transform: none; }
+.tab.on::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--label);
+  opacity: 0.12;
+  box-shadow: none;
+  z-index: -1;
+}
+html[data-theme="light"] .tab.on::before { background: var(--label); opacity: 0.08; }
+.tab[data-tab="live"].on { color: var(--live); }
+.tab[data-tab="live"].on svg { filter: none; }
+.tab .dot { top: -2px; inset-inline-end: 16%; background: var(--accent); }
+
+/* ---- 8. Empty and skeleton ---------------------------------------------- */
+.empty { padding: 56px 26px; }
+.empty h3 { font-size: 19px; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 8px; }
+.empty p { font-size: 13px; line-height: 1.5; color: var(--secondary); }
+.skel-card { border-radius: 22px; background: var(--card); }
+
+/* ---- 9. Match page ------------------------------------------------------- */
+.sheet-card {
+  background: var(--card);
+  border-radius: 22px;
+  margin: 0 20px 12px;
+  padding: 14px;
+}
+.sheet-card.glass { background: var(--card); border-radius: 22px; margin: 0 20px 12px; }
+.scoreboard { padding: 8px 4px 6px; }
+.scoreboard .comp { font-size: 12px; font-weight: 400; color: var(--secondary); margin-bottom: 16px; }
+.sb-team { gap: 8px; }
+.sb-team .crest { width: 52px; height: 52px; }
+.sb-team .nm { font-size: 14px; font-weight: 500; max-width: 104px; }
+.sb-score { font-size: 40px; font-weight: 600; letter-spacing: -0.03em; min-width: 96px; }
+.sb-meta { font-size: 12px; font-weight: 400; color: var(--secondary); margin-top: 12px; }
+.sb-meta .live { color: var(--live); font-weight: 600; }
+
+.seg {
+  background: var(--fill-2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  margin: 0 20px 12px;
+  border-bottom: 0;
+  display: flex;
+}
+.seg button {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 6px;
+  border-radius: 999px;
+  color: var(--secondary);
+  box-shadow: none;
+  background: transparent;
+}
+.seg button.on {
+  background: var(--label);
+  color: var(--bg);
+  box-shadow: none;
+  font-weight: 600;
+}
+html[data-theme="light"] .seg button.on { background: #000; color: #fff; }
+
+.theater {
+  border-radius: 22px;
+  margin: 0 20px 12px;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(250, 45, 72, 0.18) 0%, #101013 55%, #000 100%);
+  min-height: 200px;
+  padding: 20px 14px 16px;
+}
+html[data-theme="light"] .theater {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(250, 45, 72, 0.16) 0%, #1c1c1e 58%, #000 100%);
+}
+.theater-glow { background: radial-gradient(closest-side, rgba(250, 45, 72, 0.22), transparent); }
+.live-pill { background: var(--live); font-size: 11px; font-weight: 600; padding: 4px 9px; }
+.th-team .crest { width: 54px; height: 54px; }
+.th-team b { font-size: 13px; font-weight: 500; }
+.th-nums { font-size: 42px; font-weight: 600; letter-spacing: -0.03em; }
+.theater-caption { font-size: 11px; font-weight: 400; color: rgba(255, 255, 255, 0.45); }
+
+.event-row, .stat-row, .player, .table-row {
+  padding: 11px 0;
+  border-top: 0.5px solid var(--separator);
+  font-size: 14px;
+}
+.event-row .min { font-size: 12px; font-weight: 500; width: 34px; }
+.pill { border-radius: 7px; font-size: 11px; font-weight: 500; padding: 2px 7px; }
+.stat-row .n { font-size: 13px; font-weight: 500; }
+.stat-row .lab { font-size: 11px; font-weight: 400; }
+.player .no { font-size: 12px; font-weight: 500; }
+.player .pos { font-size: 12px; }
+.table { font-size: 12px; }
+.table th { font-size: 11px; font-weight: 500; color: var(--secondary); }
+.table td { border-top: 0.5px solid var(--separator); }
+.table .rk { font-weight: 500; }
+
+.list-wrap {
+  border-radius: 22px;
+  margin: 0 20px 12px;
+  background: var(--card);
+  box-shadow: none !important;
+}
+.list-row { padding: 12px 14px; border-bottom: 0.5px solid var(--separator); font-size: 14px; }
+.section-t { margin: 22px 20px 8px; font-size: 12px; font-weight: 400; color: var(--secondary); }
+.more-btn { padding: 12px 0; border-top: 0.5px solid var(--separator); }
+.more-btn b { font-size: 14px; font-weight: 500; }
+.more-btn small { font-size: 12px; font-weight: 400; margin-top: 2px; }
+.more-btn .go { font-size: 18px; color: var(--tertiary); }
+.inbox-badge { background: var(--accent); font-size: 11px; font-weight: 600; box-shadow: none !important; }
+
+/* ---- 10. Leagues grid ---------------------------------------------------- */
+.featured { gap: 10px; margin: 0 20px 12px; }
+.feat {
+  border-radius: 18px;
+  background: var(--card);
+  padding: 12px;
+  min-height: 84px;
+  box-shadow: none !important;
+}
+.feat b { font-size: 14px; font-weight: 500; margin-top: 8px; }
+.feat span { font-size: 11px; font-weight: 400; }
+.feat-wrap .star { top: 4px; inset-inline-end: 2px; }
+
+/* ---- 11. Settings rows and switches ------------------------------------- */
+.settings-row { padding: 14px 0; min-height: 54px; border-top: 0.5px solid var(--separator); }
+.settings-row b { font-size: 14px; font-weight: 500; }
+.settings-row small { font-size: 12px; font-weight: 400; }
+.toggle { width: 51px; height: 31px; background: rgba(118, 118, 128, 0.24); }
+.toggle.on { background: #34c759; }
+.toggle i { width: 27px; height: 27px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+.lang-switch { background: var(--fill-2); border-radius: 999px; padding: 3px; }
+.lang-opt { font-size: 13px; font-weight: 500; padding: 7px 12px; min-width: 68px; border-radius: 999px; }
+.lang-opt.on { background: var(--label); color: var(--bg); }
+html[data-theme="light"] .lang-opt.on { background: #000; color: #fff; }
+
+/* ---- 12. Cards and rails ------------------------------------------------- */
+.club-dock, .switch-dock, .grant-card { border-radius: 22px; background: var(--card); }
+.club-kicker { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; color: var(--secondary); }
+.club-chip { background: var(--fill); font-size: 12px; font-weight: 500; padding: 6px 12px 6px 6px; }
+.club-chip.on { background: var(--accent-soft); color: var(--accent); }
+.switch-card { border-radius: 18px; background: var(--fill-2); }
+.switch-card.on { box-shadow: inset 0 0 0 1.4px var(--accent); }
+.studio-hero { border-radius: 22px; }
+.hint-card { border-radius: 22px; background: var(--card); box-shadow: none !important; }
+.hint-card p { font-size: 13px; }
+.grant-pill { background: var(--card); border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: none !important; }
+.grant-btn { border-radius: 999px; height: 52px; font-size: 15px; font-weight: 600; }
+.grant-btn.on { background: #34c759; color: #fff; box-shadow: none !important; }
+.grant-btn.off { background: var(--accent); color: #fff; box-shadow: none !important; }
+.grant-btn.ban { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.4px var(--accent) !important; }
+.cta {
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 22px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: #fff;
+  margin-top: 12px;
+}
+.ghost-btn { border-radius: 999px; font-size: 13px; font-weight: 500; }
+
+/* ---- 13. Toast ----------------------------------------------------------- */
+.toast-card {
+  border-radius: 999px;
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 11px 18px;
+  box-shadow: 0 0 0 0.5px var(--hairline) !important;
+}
+.toast-ico { background: rgba(52, 199, 89, 0.14); color: #34c759; box-shadow: inset 0 0 0 1px rgba(52, 199, 89, 0.22); }
+
+/* ---- 14. Sign-in sheet --------------------------------------------------- */
+.auth-bg {
+  background:
+    radial-gradient(90% 60% at 80% -10%, rgba(250, 45, 72, 0.22), transparent 55%),
+    #000;
+}
+html[data-theme="light"] .auth-bg {
+  background:
+    radial-gradient(90% 60% at 80% -10%, rgba(250, 45, 72, 0.16), transparent 55%),
+    #f2f2f7;
+}
+.auth-sheet { background: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.92)); padding: 32px 22px calc(26px + var(--safe-b)); }
+html[data-theme="light"] .auth-sheet { background: linear-gradient(180deg, rgba(242, 242, 247, 0.2), rgba(242, 242, 247, 0.96)); }
+.auth-logo { width: 84px; height: 84px; border-radius: 22px; margin-bottom: 16px; }
+.auth-brand { font-size: 31px; font-weight: 600; letter-spacing: -0.02em; }
+html[data-theme="light"] .auth-brand { color: #000; }
+.auth-lead { font-size: 13px; font-weight: 400; color: rgba(255, 255, 255, 0.6); margin: 8px 0 24px; }
+html[data-theme="light"] .auth-lead { color: rgba(0, 0, 0, 0.6); }
+.auth-google, .auth-create { border-radius: 999px; height: 58px; font-size: 18px; font-weight: 600; padding: 0 18px; }
+.auth-create { background: var(--accent); color: #fff; }
+.auth-guest { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+html[data-theme="light"] .auth-guest { color: rgba(0, 0, 0, 0.6); }
+.auth-note { font-size: 12px; color: rgba(255, 255, 255, 0.36); }
+html[data-theme="light"] .auth-note { color: rgba(0, 0, 0, 0.4); }
+.auth-field input, .verify-field input { border-radius: 14px; font-size: 15px; font-weight: 500; padding: 13px 14px; background: var(--fill-2); }
+.auth-layer .auth-field input { background: rgba(255, 255, 255, 0.1) !important; }
+.field-lab { font-size: 12px; font-weight: 500; color: var(--secondary); }
+.acc-resume { border-radius: 16px; background: rgba(255, 255, 255, 0.08); }
+.acc-kicker { font-size: 11px; font-weight: 500; }
+html[data-theme="light"] .acc-resume { background: rgba(0, 0, 0, 0.06); }
+html[data-theme="light"] .acc-resume, html[data-theme="light"] .acc-meta b { color: #000; }
+html[data-theme="light"] .acc-go { color: #e0223b; }
+
+/* ---- 15. Dhikr card, viewer, misc --------------------------------------- */
+.dhikr-card { border-radius: 22px; background: rgba(28, 28, 30, 0.92); }
+.dhikr-phrase { font-size: 26px; font-weight: 600; }
+.dhikr-ameen { border-radius: 999px; font-size: 15px; font-weight: 600; }
+.viewer-bar { background: #000; border-bottom: 0.5px solid var(--separator); }
+.viewer-block h3 { font-size: 19px; font-weight: 600; }
+.credit-name b { font-size: 17px; font-weight: 600; }
+.about b { font-size: 14px; font-weight: 600; }
+.about p, .about ul { font-size: 13px; }
+.official-card { border-radius: 18px; }
+.support-box { border-radius: 14px; font-size: 14px; }
+
+.acc-ava.empty .ava-disk { fill: var(--fill); }
+html[data-theme="light"] .acc-ava.empty .ava-disk { fill: var(--fill); }
+.acc-ava { background: var(--fill-2); }
+
+/* Team crests in the follow rail read as Nazla thumbs: a rounded tile, not a
+   white coin, so the rail stays on the card surface. */
+.club-chip .crest { width: 26px; height: 26px; border-radius: 9px; }
+.club-chip { padding: 5px 12px 5px 5px; }
+
+/* The follow rail scrolls inside the card: it starts at the card's own inset and
+   the overflow edge fades instead of cutting a chip in half. */
+.club-rail, .switch-rail {
+  padding-inline: 12px;
+  margin-inline: -12px;
+  --fade: to left;
+}
+html[dir="ltr"] .club-rail,
+html[dir="ltr"] .switch-rail { --fade: to right; }
+.club-rail, .switch-rail {
+  -webkit-mask-image: linear-gradient(var(--fade), #000 0, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(var(--fade), #000 0, #000 calc(100% - 26px), transparent 100%);
+}
+
+/* ============================================================================
+   12. Type: the iPhone system stack, with self-hosted fallbacks.
+   On an iPhone or macOS the first three names win and the real SF face is
+   used. Everywhere else Inter stands in for SF Pro Text (same skeleton, same
+   tight tracking) and Readex Pro stands in for SF Arabic. Both are bundled
+   under /fonts and served from the app, so it works offline. The Arabic face
+   is limited to the Arabic blocks by unicode-range, which keeps Latin letters
+   and every digit in Inter: scores and times line up with the Latin text.
+   Sizes are untouched.
+   ========================================================================== */
+@font-face {
+  font-family: "Ahdaf Latin";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Ahdaf Arabic";
+  src: url("/fonts/readex-arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891,
+    U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41,
+    U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+body,
+button,
+input,
+textarea,
+select {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic",
+    "Ahdaf Arabic", "Ahdaf Latin", system-ui, "Segoe UI", sans-serif;
+}
+
+/* The guest avatar is an <svg class="acc-ava empty">: Ahdaf's generic
+   .empty-state padding rule lands on it and inflates the box to 112px, so the
+   button that holds it clips the silhouette in half. Give the element its own
+   padding back. */
+.acc-ava.empty { padding: 0; }
+
+/* The league page's follow chip sits in a bare flex row that carries no inset of
+   its own, so it used to hang off the screen edge. Give it the card inset. */
+.star-lg { margin-inline: 20px; }
+
+/* ---- 13. Action sheet: NazlaSheet (components/Sheet.kt) ------------------ */
+/* The language row opens this instead of flipping a switch in place, the way
+   Nazla's settings row opens its picker sheet. */
+.sheet-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet-layer[hidden] { display: none; }
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+.sheet-layer.open .sheet-scrim { opacity: 1; }
+.sheet {
+  position: relative;
+  width: 100%;
+  background: var(--card);
+  border-radius: 28px 28px 0 0;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(100%);
+  transition: transform 0.32s var(--ease);
+}
+.sheet-layer.open .sheet { transform: translateY(0); }
+.sheet-grabber {
+  display: block;
+  width: 38px;
+  height: 5px;
+  margin: 8px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tertiary);
+}
+.sheet-title {
+  padding: 13px 22px 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--label);
+}
+.sheet-title[hidden] { display: none; }
+.sheet-group {
+  margin: 16px 12px 0;
+  border-radius: 16px;
+  background: var(--elevated);
+  overflow: hidden;
+}
+html[data-theme="light"] .sheet-group { background: var(--card); }
+.sheet-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+}
+.sheet-action:active { background: var(--fill-2); }
+.sheet-action + .sheet-action { box-shadow: inset 0 0.5px 0 var(--separator); }
+.sheet-action .ico { width: 20px; height: 20px; flex: 0 0 20px; color: var(--secondary); }
+.sheet-action.primary { color: var(--accent); }
+.sheet-action.primary .ico { color: var(--accent); }
+.sheet-cancel {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 8px 12px 0;
+  min-height: 54px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--elevated);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+html[data-theme="light"] .sheet-cancel { background: var(--card); }
+.sheet-cancel:active { background: var(--fill-2); }
+
+/* The settings row that opens it: title on one side, current value and a
+   chevron on the other, exactly like Nazla's InfoRow. */
+.settings-row.settings-btn {
+  width: 100%;
+  border-inline: 0;
+  border-bottom: 0;
+  background: none;
+  color: var(--label);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.settings-row.settings-btn:active { opacity: 0.6; }
+.row-trail { display: inline-flex; align-items: center; gap: 6px; }
+.row-val { font-size: 14px; font-weight: 400; color: var(--secondary); }
+.row-trail .go { font-size: 18px; color: var(--tertiary); }

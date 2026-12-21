@@ -35,6 +35,9 @@
       allLeagues: "كل المسابقات",
       settings: "الإعدادات",
       dark: "الوضع الداكن",
+      cancel: "إلغاء",
+      language: "اللغة",
+      languageRow: "لغة الواجهة",
       lang: "English",
       kickoff: "الانطلاق",
       ht: "استراحة",
@@ -237,6 +240,9 @@
       allLeagues: "All competitions",
       settings: "Settings",
       dark: "Dark mode",
+      cancel: "Cancel",
+      language: "Language",
+      languageRow: "App language",
       lang: "العربية",
       kickoff: "Kick-off",
       ht: "HT",
@@ -1236,13 +1242,41 @@
     return r.json();
   }
 
+  /* Ahdaf dropped a failed crest and hid a broken flag through inline onerror
+     attributes. The app's own CSP is script-src 'self', which blocks inline
+     handlers, so a 404 crest fell through to a broken-image glyph instead of
+     the team's initials. One capture-phase listener does the same job with no
+     inline script, and it also covers crests rendered after this point. */
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG") return;
+    if (img.classList.contains("crest-img")) { img.remove(); return; }
+    if (img.classList.contains("flag")) img.classList.add("off");
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeSheet();
+  });
+
+  /* Android's back gesture closes the sheet before it leaves the app, which is
+     what Nazla's sheet does. Registering the listener takes over the platform
+     default, so the no-sheet case repeats it by exiting. */
+  const backApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (backApp && typeof backApp.addListener === "function") {
+    backApp.addListener("backButton", () => {
+      const layer = $("#sheetLayer");
+      if (layer && !layer.hidden) { closeSheet(); return; }
+      try { backApp.exitApp(); } catch {}
+    });
+  }
+
   function crest(team, big) {
     const src = team.img
       ? (isNative() ? IMG_CDN + team.img : `/img?p=${encodeURIComponent(team.img)}`)
       : "";
     const letters = esc((team.abr || team.name || "?").slice(0, 2));
     return `<span class="crest" style="${big ? "width:52px;height:52px" : ""}">
-      ${src ? `<img src="${src}" alt="" onerror="this.remove()">` : ""}
+      ${src ? `<img class="crest-img" src="${src}" alt="">` : ""}
       <b>${letters}</b>
     </span>`;
   }
@@ -1284,7 +1318,7 @@
     const src = isNative()
       ? `https://flagcdn.com/w40/${safe}.png`
       : `/flag?c=${encodeURIComponent(safe)}`;
-    return `<img class="flag" alt="" src="${src}" onerror="this.classList.add('off')">`;
+    return `<img class="flag" alt="" src="${src}">`;
   }
 
   function prettyCcd(s) {
@@ -2041,13 +2075,10 @@
           <div><b>${t("dark")}</b></div>
           <button class="toggle ${state.theme === "dark" ? "on" : ""}" id="themeToggle"><i></i></button>
         </div>
-        <div class="settings-row">
-          <div><b>${state.lang === "ar" ? "اللغة" : "Language"}</b></div>
-          <div class="lang-switch" role="group" aria-label="${state.lang === "ar" ? "اللغة" : "Language"}">
-            <button type="button" class="lang-opt${state.lang === "ar" ? " on" : ""}" data-lang="ar">العربية</button>
-            <button type="button" class="lang-opt${state.lang === "en" ? " on" : ""}" data-lang="en">English</button>
-          </div>
-        </div>
+        <button type="button" class="settings-row settings-btn" id="langRow">
+          <div><b>${t("languageRow")}</b></div>
+          <span class="row-trail"><span class="row-val">${state.lang === "ar" ? "العربية" : "English"}</span><span class="go">‹</span></span>
+        </button>
         <div class="settings-row">
           <div>
             <b>${t("dhikr")}</b>
@@ -2271,7 +2302,7 @@
       tap.pool = [0, 1, 2].map(() => {
         const a = new Audio("/sounds/click.wav");
         a.preload = "auto";
-        a.volume = 0.22;
+        a.volume = 0.7;
         return a;
       });
       tap.pi = 0;
@@ -2305,8 +2336,111 @@
     } catch {}
   }
 
+  /* Nazla ticks with HapticFeedbackConstants.KEYBOARD_TAP on every press
+     (ui/Feedback.kt). Inside the APK that is Capacitor's Haptics impact(LIGHT),
+     which the Android plugin implements with KEYBOARD_TAP itself; in a plain
+     browser it falls back to the same 10ms vibration. */
+  function haptic() {
+    const h = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+    if (h && typeof h.impact === "function") {
+      try { Promise.resolve(h.impact({ style: "LIGHT" })).catch(() => {}); return; } catch {}
+    }
+    try { navigator.vibrate?.(10); } catch {}
+  }
+
+  /* ---- Nazla's action sheet (ui/components/Sheet.kt) ---------------------
+     A bottom card with a grabber, a centred title, a grouped list of actions
+     and Cancel below it. The language row opens it; the markup lives in
+     index.html so the sheet is one element, filled in per use. */
+  const ICON_CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 12.6l4.6 4.6L19.4 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_GLOBE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.4 12h15.2M12 4.4c2.4 2.6 2.4 12.6 0 15.2M12 4.4c-2.4 2.6-2.4 12.6 0 15.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+  let sheetTimer = 0;
+
+  function closeSheet() {
+    const layer = $("#sheetLayer");
+    if (!layer || layer.hidden) return;
+    layer.classList.remove("open");
+    clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(() => {
+      if (!layer.classList.contains("open")) layer.hidden = true;
+    }, 260);
+  }
+
+  function openSheet(opts) {
+    const layer = $("#sheetLayer");
+    if (!layer) return;
+    const title = $("#sheetTitle");
+    const group = $("#sheetActions");
+    const cancel = $("#sheetCancel");
+    const actions = opts.actions || [];
+    title.textContent = opts.title || "";
+    title.hidden = !opts.title;
+    group.innerHTML = actions
+      .map((a, i) => `<button type="button" class="sheet-action${a.primary ? " primary" : ""}" data-sheet-i="${i}">${a.icon || ""}<span>${esc(a.label)}</span></button>`)
+      .join("");
+    cancel.textContent = opts.cancel || t("cancel");
+    clearTimeout(sheetTimer);
+    layer.hidden = false;
+    requestAnimationFrame(() => layer.classList.add("open"));
+    Array.from(group.querySelectorAll("[data-sheet-i]")).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = actions[Number(btn.dataset.sheetI)];
+        closeSheet();
+        tap();
+        if (action && action.run) setTimeout(action.run, 0);
+      });
+    });
+    const card = layer.querySelector(".sheet");
+    if (card && !card.dataset.drag) {
+      card.dataset.drag = "1";
+      let from = 0;
+      let dy = 0;
+      let down = false;
+      const end = () => {
+        if (!down) return;
+        down = false;
+        card.style.transition = "";
+        card.style.transform = "";
+        if (dy > 120) closeSheet();
+        dy = 0;
+      };
+      card.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        down = true;
+        from = e.clientY;
+        dy = 0;
+        card.style.transition = "none";
+      });
+      card.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        dy = Math.max(0, e.clientY - from);
+        card.style.transform = `translateY(${dy}px)`;
+      });
+      card.addEventListener("pointerup", end);
+      card.addEventListener("pointercancel", end);
+    }
+    Array.from(layer.querySelectorAll("[data-sheet-dismiss]")).forEach((el) => {
+      if (el.dataset.bound) return;
+      el.dataset.bound = "1";
+      el.addEventListener("click", () => closeSheet());
+    });
+  }
+
+  function openLanguagePicker() {
+    const ar = state.lang === "ar";
+    openSheet({
+      title: t("language"),
+      cancel: t("cancel"),
+      actions: [
+        { label: "العربية", primary: ar, icon: ar ? ICON_CHECK : ICON_GLOBE, run: () => { if (!ar) setLang("ar"); } },
+        { label: "English", primary: !ar, icon: !ar ? ICON_CHECK : ICON_GLOBE, run: () => { if (ar) setLang("en"); } },
+      ],
+    });
+  }
+
   function tap() {
-    try { navigator.vibrate?.(8); } catch {}
+    haptic();
     unlockAudio();
     try { playClickFile(); } catch { synthClick(); }
   }
@@ -3012,13 +3146,8 @@
         else renderPage();
         return;
       }
-      const langBtn = e.target.closest("[data-lang]");
-      if (langBtn?.dataset.lang) {
-        setLang(langBtn.dataset.lang);
-        return;
-      }
-      if (e.target.closest("#langToggle")) {
-        setLang(state.lang === "ar" ? "en" : "ar");
+      if (e.target.closest("#langRow")) {
+        openLanguagePicker();
         return;
       }
       const star = e.target.closest(".star, .star-lg");

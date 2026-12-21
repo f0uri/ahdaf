@@ -1,0 +1,30 @@
+/* Reading B of "خلي شاشة كبيرة": same phone layout, sized up through Nazla's
+   own Dynamic Type ladder (TypeSteps) instead of the default step. */
+html[data-size="large"] .topbar h1 { font-size: 38px; }
+html[data-size="large"] .eyebrow { font-size: 14px; }
+html[data-size="large"] .day { width: 58px; border-radius: 20px; padding: 9px 0 11px; }
+html[data-size="large"] .day span { font-size: 12px; }
+html[data-size="large"] .day b { width: 36px; height: 36px; font-size: 18px; }
+html[data-size="large"] .chip { font-size: 15px; padding: 9px 16px; }
+html[data-size="large"] .league { border-radius: 24px; }
+html[data-size="large"] .league-h { padding: 13px 16px; }
+html[data-size="large"] .league-h .meta b { font-size: 17px; }
+html[data-size="large"] .league-h .meta span { font-size: 13px; }
+html[data-size="large"] .match { padding: 14px 16px; grid-template-columns: 46px minmax(0,1fr) 62px minmax(0,1fr); }
+html[data-size="large"] .mtime { font-size: 13px; }
+html[data-size="large"] .mside .nm { font-size: 17px; }
+html[data-size="large"] .mscore { font-size: 18px; }
+html[data-size="large"] .crest { width: 28px; height: 28px; }
+html[data-size="large"] .day-banner { font-size: 14px; }
+html[data-size="large"] .feat b { font-size: 17px; }
+html[data-size="large"] .feat span { font-size: 13px; }
+html[data-size="large"] .more-btn b, html[data-size="large"] .settings-row b { font-size: 17px; }
+html[data-size="large"] .more-btn small, html[data-size="large"] .settings-row small { font-size: 14px; }
+html[data-size="large"] .tabbar { height: 64px; }
+html[data-size="large"] .tab { font-size: 12px; }
+html[data-size="large"] .tab svg { width: 26px; height: 26px; }
+html[data-size="large"] .empty h3 { font-size: 23px; }
+html[data-size="large"] .empty p { font-size: 15px; }
+html[data-size="large"] .sb-score { font-size: 46px; }
+html[data-size="large"] .sb-team .nm { font-size: 17px; }
+html[data-size="large"] .seg button { font-size: 15px; padding: 10px 6px; }

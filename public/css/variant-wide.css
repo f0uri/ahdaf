@@ -1,0 +1,41 @@
+/* Reading A of "خلي شاشة كبيرة": the layout uses the width instead of sitting
+   as a phone column in the middle of a big screen. League cards share the row
+   in as many columns as fit and grow to fill it; everything else keeps the full
+   width; the floating bar stays a capsule, centred and capped. */
+@media (min-width: 820px) {
+  html[data-theme="light"] body { background: #f2f2f7; }
+  .stage { place-items: stretch; }
+  .phone { width: 100%; height: 100dvh; max-width: 100%; box-shadow: none; }
+  .topbar { padding-inline: 32px; }
+  .search-wrap, .dates, .chips { padding-inline: 32px; }
+  .view {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: flex-start;
+    padding-inline: 20px;
+  }
+  /* shrink, don't freeze: a child that carries its own side margins must lose
+     them from the line, or it pushes the whole row off the screen edge. */
+  .view > * { flex: 0 1 100%; min-width: 0; }
+  /* min-width:0 lets a card shrink below its content, and the 50% cap is what
+     makes two cards share the row instead of leaving half of it empty. */
+  .view > .league {
+    flex: 1 1 300px;
+    min-width: 0;
+    max-width: calc(50% - 6px);
+    margin: 0 6px 12px;
+  }
+  /* On a wide screen the date line reads as a section label over the grid
+     instead of a pill floating at the edge of a row. */
+  .view > .day-banner.sticky {
+    flex: 0 0 100%;
+    background: transparent;
+    box-shadow: none !important;
+    padding: 2px 0 8px;
+    margin: 0 6px 4px;
+    color: var(--secondary);
+  }
+  .tabbar { left: 50%; right: auto; transform: translateX(-50%); width: 440px; }
+  .featured { grid-template-columns: repeat(4, 1fr); }
+}
